@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Treinamento 4 — Quebra de Objeções e Fechamento | HVSB</title>
+<link rel="icon" type="image/svg+xml" href="https://static.wixstatic.com/shapes/167cba_c76d768559744f90b364541c6ff3aa51.svg">
+<link rel="shortcut icon" href="https://static.wixstatic.com/shapes/167cba_c76d768559744f90b364541c6ff3aa51.svg">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:    #002A42;
+    --teal:    #001e30;
+    --blue:    #1C75BC;
+    --blue-l:  #116DFF;
+    --sky:     #97D8F7;
+    --red:     #E05C5C;
+    --yellow:  #F5A623;
+    --green:   #25C97A;
+    --light:   #F0F6FF;
+    --white:   #FFFFFF;
+    --gray:    #6B7280;
+    --dark:    #001629;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    font-family: 'Inter', sans-serif;
+    background: #001629;
+    overflow: hidden;
+  }
+
+  /* ── DECK ── */
+  #deck {
+    width: 100vw; height: 100vh;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .slide {
+    position: absolute;
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 48px 80px;
+    opacity: 0;
+    transform: translateX(60px);
+    transition: opacity .45s ease, transform .45s ease;
+    pointer-events: none;
+    overflow-y: auto;
+  }
+  .slide.active { opacity: 1; transform: translateX(0); pointer-events: all; }
+  .slide.exit   { opacity: 0; transform: translateX(-60px); }
+
+  /* ── PROGRESS ── */
+  #progress-bar {
+    position: fixed; top: 0; left: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #116DFF, #97D8F7);
+    transition: width .4s ease;
+    z-index: 100;
+  }
+  #slide-num {
+    position: fixed; bottom: 24px; right: 32px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px; font-weight: 500;
+    color: rgba(255,255,255,.65);
+    z-index: 100; letter-spacing: .05em;
+  }
+  .nav-btn {
+    position: fixed; top: 50%; transform: translateY(-50%);
+    width: 48px; height: 48px;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 50%;
+    color: rgba(255,255,255,.6); font-size: 20px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100; transition: background .2s, color .2s;
+    font-family: inherit;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,.18); color: #fff; }
+  #btn-prev { left: 20px; }
+  #btn-next { right: 20px; }
+
+  /* ── THEMES ── */
+  .s-cover {
+    background: linear-gradient(150deg, #001e30 0%, #002A42 60%, #001629 100%);
+    text-align: center;
+  }
+  .s-cover .paw { font-size: 56px; margin-bottom: 24px; opacity: .7; }
+  .s-cover .tag {
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px; font-weight: 500;
+    letter-spacing: .22em; text-transform: uppercase;
+    color: #97D8F7; margin-bottom: 16px;
+  }
+  .s-cover h1 {
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 700; color: var(--white);
+    line-height: 1.05; margin-bottom: 16px;
+    letter-spacing: .02em; text-transform: uppercase;
+  }
+  .s-cover h1 span { color: #116DFF; }
+  .s-cover .sub { font-size: 17px; color: rgba(255,255,255,.75); font-weight: 400; letter-spacing: .04em; max-width: 600px; margin: 0 auto; line-height: 1.5; }
+  .deco-circle { position: absolute; border-radius: 50%; background: rgba(17,109,255,.1); pointer-events: none; }
+  .dc1 { width: 500px; height: 500px; top: -150px; right: -150px; }
+  .dc2 { width: 300px; height: 300px; bottom: -80px; left: -80px; }
+
+  .s-dark {
+    background: linear-gradient(145deg, #001e30 0%, #002A42 100%);
+  }
+  .s-dark h2, .s-teal h2 {
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(22px, 3vw, 36px);
+    font-weight: 600; color: var(--white);
+    letter-spacing: .04em; text-transform: uppercase;
+    margin-bottom: 24px; text-align: center;
+  }
+  .s-dark h2 .accent, .s-teal h2 .accent { color: #97D8F7; }
+  .s-teal { background: linear-gradient(145deg, #002A42 0%, #001e30 100%); }
+  .s-light { background: var(--light); }
+  .s-light h2 {
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(22px, 3vw, 36px);
+    font-weight: 600; color: var(--navy);
+    letter-spacing: .04em; text-transform: uppercase;
+    margin-bottom: 24px; text-align: center;
+  }
+  .s-light h2 .accent { color: var(--blue-l); }
+  .s-closing {
+    background: linear-gradient(150deg, #001e30 0%, #002A42 60%, #001629 100%);
+    text-align: center;
+  }
+
+  /* ── BOXES ── */
+  .highlight-box {
+    background: rgba(17,109,255,.14);
+    border: 1px solid rgba(17,109,255,.35);
+    border-radius: 10px;
+    padding: 16px 22px;
+    font-size: 15px;
+    color: rgba(255,255,255,.95);
+    line-height: 1.6;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  .highlight-box strong { color: var(--sky); }
+  .highlight-box.teal {
+    background: rgba(151,216,247,.1);
+    border-color: rgba(151,216,247,.3);
+  }
+  .note-box {
+    background: rgba(245,166,35,.12);
+    border-left: 3px solid var(--yellow);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 18px;
+    font-size: 14px;
+    color: rgba(255,255,255,.92);
+    max-width: 760px;
+    margin-top: 16px;
+  }
+  .danger-box {
+    background: rgba(224,92,92,.12);
+    border-left: 3px solid var(--red);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 18px;
+    font-size: 14px;
+    color: rgba(255,255,255,.92);
+    max-width: 760px;
+    margin-top: 16px;
+  }
+  .success-box {
+    background: rgba(37,201,122,.12);
+    border-left: 3px solid var(--green);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 18px;
+    font-size: 14px;
+    color: rgba(255,255,255,.92);
+    max-width: 760px;
+    margin-top: 16px;
+  }
+
+  /* ── RECAP ── */
+  .recap-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+    width: 100%; max-width: 820px;
+    margin-bottom: 20px;
+  }
+  .recap-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    background: rgba(0,42,66,.07);
+    border-radius: 10px; padding: 14px 16px;
+    border: 1px solid rgba(0,42,66,.15);
+  }
+  .recap-check { font-size: 18px; flex-shrink: 0; }
+  .recap-text { font-size: 14px; color: rgba(0,42,66,.88); line-height: 1.4; }
+  .recap-text strong { color: #002A42; }
+
+  /* ── 5 TIPOS DE OBJEÇÃO ── */
+  .obj-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px; width: 100%; max-width: 920px;
+  }
+  .obj-card {
+    background: rgba(255,255,255,.06);
+    border-radius: 12px; padding: 18px;
+    border: 1px solid rgba(255,255,255,.08);
+    position: relative;
+  }
+  .obj-card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 3px; border-radius: 12px 12px 0 0;
+    background: var(--blue-l);
+  }
+  .obj-card.red::before { background: var(--red); }
+  .obj-card.yellow::before { background: var(--yellow); }
+  .obj-card.green::before { background: var(--green); }
+  .obj-card.sky::before { background: var(--sky); }
+  .obj-tag {
+    font-family: 'Oswald', sans-serif;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: .1em; text-transform: uppercase;
+    color: rgba(255,255,255,.55); margin-bottom: 6px;
+  }
+  .obj-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 17px; font-weight: 600;
+    color: #fff; margin-bottom: 6px;
+    line-height: 1.2;
+  }
+  .obj-quote {
+    font-style: italic; font-size: 13px;
+    color: var(--sky); margin-bottom: 10px;
+    line-height: 1.4;
+  }
+  .obj-meaning { font-size: 12px; color: rgba(255,255,255,.75); line-height: 1.5; }
+
+  /* ── EARA ── */
+  .eara-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 14px; width: 100%; max-width: 920px;
+  }
+  .eara-card {
+    background: rgba(255,255,255,.06);
+    border-radius: 12px; padding: 22px 18px;
+    border: 1px solid rgba(255,255,255,.08);
+    text-align: center;
+    position: relative;
+  }
+  .eara-letter {
+    font-family: 'Oswald', sans-serif;
+    font-size: 48px; font-weight: 700;
+    color: var(--sky); line-height: 1;
+    margin-bottom: 6px;
+  }
+  .eara-name {
+    font-family: 'Oswald', sans-serif;
+    font-size: 14px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .08em;
+    color: #fff; margin-bottom: 12px;
+  }
+  .eara-desc {
+    font-size: 13px; color: rgba(255,255,255,.78);
+    line-height: 1.5; margin-bottom: 12px;
+  }
+  .eara-ex {
+    font-size: 12px; font-style: italic;
+    color: rgba(151,216,247,.85);
+    background: rgba(151,216,247,.06);
+    border-radius: 6px; padding: 8px 10px;
+    line-height: 1.4;
+  }
+
+  /* ── ANCORAGEM ── */
+  .anchor-cmp {
+    display: grid; grid-template-columns: 1fr 24px 1fr;
+    gap: 14px; align-items: stretch; width: 100%; max-width: 880px;
+  }
+  .anchor-col {
+    border-radius: 12px; padding: 20px;
+    border-left: 3px solid;
+  }
+  .anchor-col.bad { background: rgba(224,92,92,.08); border-color: var(--red); }
+  .anchor-col.good { background: rgba(37,201,122,.08); border-color: var(--green); }
+  .anchor-h {
+    font-family: 'Oswald', sans-serif;
+    font-size: 12px; font-weight: 600;
+    letter-spacing: .12em; text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .anchor-col.bad .anchor-h { color: #ff9b9b; }
+  .anchor-col.good .anchor-h { color: #8aeab9; }
+  .anchor-line {
+    font-size: 13px; color: rgba(255,255,255,.88);
+    line-height: 1.55; margin-bottom: 8px;
+  }
+  .anchor-arr { color: rgba(255,255,255,.4); font-size: 18px; text-align: center; display: flex; align-items: center; justify-content: center; }
+
+  /* ── TABLE OBJEÇÃO X RESPOSTA ── */
+  .obj-table {
+    width: 100%; max-width: 940px;
+    border-collapse: collapse;
+    background: rgba(255,255,255,.04);
+    border-radius: 12px; overflow: hidden;
+  }
+  .obj-table th {
+    background: rgba(255,255,255,.12);
+    font-family: 'Oswald', sans-serif;
+    font-size: 12px; font-weight: 600;
+    letter-spacing: .08em; text-transform: uppercase;
+    color: var(--sky); padding: 12px 16px; text-align: left;
+  }
+  .obj-table td {
+    padding: 12px 16px; font-size: 13px;
+    color: rgba(255,255,255,.85);
+    border-top: 1px solid rgba(255,255,255,.06);
+    line-height: 1.5;
+    vertical-align: top;
+  }
+  .obj-table td.bad { color: #ffb0b0; font-style: italic; }
+  .obj-table td.good { color: rgba(255,255,255,.95); }
+
+  /* ── FRASES DE FECHAMENTO ── */
+  .close-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 14px; width: 100%; max-width: 920px;
+  }
+  .close-card {
+    background: rgba(255,255,255,.06);
+    border-radius: 12px; padding: 18px;
+    border: 1px solid rgba(255,255,255,.08);
+  }
+  .close-when {
+    font-family: 'Oswald', sans-serif;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: .1em; text-transform: uppercase;
+    color: var(--sky); margin-bottom: 8px;
+  }
+  .close-phrase {
+    font-size: 14px; color: #fff;
+    line-height: 1.55; margin-bottom: 12px;
+    padding: 12px 14px;
+    background: rgba(17,109,255,.18);
+    border-radius: 8px;
+    border-left: 2px solid var(--blue-l);
+  }
+  .close-why { font-size: 12px; color: rgba(255,255,255,.7); line-height: 1.5; }
+  .close-why strong { color: #fff; }
+
+  /* ── CASE LAYOUT ── */
+  .case-row {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 24px; width: 100%; max-width: 1100px;
+    align-items: stretch;
+  }
+  .case-col {
+    display: flex; flex-direction: column;
+  }
+  .case-meta {
+    background: rgba(151,216,247,.06);
+    border-radius: 10px 10px 0 0;
+    padding: 10px 14px;
+    font-size: 12px; color: var(--sky);
+    border: 1px solid rgba(151,216,247,.18);
+    border-bottom: none;
+    display: flex; justify-content: space-between;
+    font-family: 'Oswald', sans-serif;
+    letter-spacing: .04em; text-transform: uppercase;
+  }
+  .chat-box {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.08);
+    border-top: none;
+    border-radius: 0 0 10px 10px;
+    padding: 14px;
+    display: flex; flex-direction: column; gap: 8px;
+    flex: 1; overflow-y: auto;
+    max-height: 540px;
+  }
+  .bubble {
+    max-width: 86%;
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: 12px; line-height: 1.5;
+    position: relative;
+  }
+  .bubble .sender {
+    font-size: 9px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .1em;
+    margin-bottom: 3px; opacity: .65;
+  }
+  .bubble .time {
+    font-size: 9px; opacity: .55;
+    margin-top: 3px; text-align: right;
+  }
+  .bubble.them {
+    background: rgba(255,255,255,.12);
+    color: rgba(255,255,255,.95);
+    align-self: flex-start;
+    border-bottom-left-radius: 3px;
+  }
+  .bubble.us {
+    background: #075E54;
+    color: #fff;
+    align-self: flex-end;
+    border-bottom-right-radius: 3px;
+  }
+  .bubble.system {
+    background: transparent;
+    color: rgba(255,255,255,.5);
+    font-size: 11px; font-style: italic;
+    align-self: center;
+    text-align: center;
+    max-width: 100%;
+  }
+  .gap-warn {
+    text-align: center; font-size: 11px;
+    color: var(--red); font-weight: 600;
+    padding: 6px 10px;
+    background: rgba(224,92,92,.1);
+    border: 1px dashed rgba(224,92,92,.35);
+    border-radius: 6px;
+    align-self: stretch;
+    margin: 2px 0;
+  }
+  .case-diag {
+    background: rgba(255,255,255,.04);
+    border-radius: 10px;
+    padding: 16px;
+    border: 1px solid rgba(255,255,255,.08);
+    flex: 1;
+    overflow-y: auto;
+    max-height: 580px;
+  }
+  .diag-h {
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px; font-weight: 600;
+    color: var(--sky); margin-bottom: 10px;
+    letter-spacing: .08em; text-transform: uppercase;
+  }
+  .diag-h.bad { color: #ff9b9b; }
+  .diag-h.good { color: #8aeab9; }
+  .diag-list {
+    list-style: none; margin-bottom: 16px;
+  }
+  .diag-list li {
+    font-size: 12px; color: rgba(255,255,255,.88);
+    line-height: 1.55;
+    padding: 8px 0 8px 22px;
+    position: relative;
+    border-bottom: 1px solid rgba(255,255,255,.04);
+  }
+  .diag-list li:last-child { border-bottom: none; }
+  .diag-list.bad li::before {
+    content: '✗'; position: absolute; left: 0;
+    color: var(--red); font-weight: 700;
+  }
+  .diag-list.good li::before {
+    content: '✓'; position: absolute; left: 0;
+    color: var(--green); font-weight: 700;
+  }
+  .diag-list li strong { color: #fff; }
+
+  /* ── QUADRO DE BOLSO ── */
+  .pocket-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 14px; width: 100%; max-width: 940px;
+  }
+  .pocket-card {
+    background: rgba(255,255,255,.06);
+    border-radius: 12px; padding: 18px;
+    border: 1px solid rgba(255,255,255,.08);
+  }
+  .pocket-h {
+    font-family: 'Oswald', sans-serif;
+    font-size: 14px; font-weight: 600;
+    letter-spacing: .06em; text-transform: uppercase;
+    color: var(--sky); margin-bottom: 12px;
+    padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .pocket-line {
+    font-size: 13px; color: rgba(255,255,255,.85);
+    line-height: 1.6; margin-bottom: 6px;
+  }
+  .pocket-line strong { color: #fff; }
+  .pocket-q {
+    font-size: 12px; font-style: italic;
+    color: rgba(151,216,247,.85); margin-left: 8px;
+  }
+
+  /* ── MISSÃO ── */
+  .ex-grid {
+    display: flex; flex-direction: column; gap: 10px;
+    width: 100%; max-width: 720px;
+    counter-reset: ex;
+  }
+  .ex-item {
+    counter-increment: ex;
+    display: flex; align-items: flex-start; gap: 14px;
+    background: rgba(255,255,255,.06);
+    border-radius: 10px; padding: 14px 18px;
+    border: 1px solid rgba(255,255,255,.08);
+  }
+  .ex-q {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--blue-l); color: #fff;
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .ex-q::before { content: counter(ex); }
+  .ex-text { font-size: 14px; color: rgba(255,255,255,.85); line-height: 1.55; }
+  .ex-text strong { color: #fff; }
+
+  /* ── BIG PRINCIPLE ── */
+  .big-principle {
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(28px, 4vw, 52px);
+    font-weight: 700; text-transform: uppercase;
+    letter-spacing: .04em; color: #fff;
+    line-height: 1.1; margin-bottom: 28px;
+    max-width: 820px; text-align: center;
+  }
+  .big-principle span { color: #97D8F7; }
+  .principle-steps {
+    display: flex; gap: 16px; align-items: center;
+    flex-wrap: wrap; justify-content: center;
+    margin-bottom: 24px;
+  }
+  .ps-step {
+    background: rgba(17,109,255,.18);
+    border: 1px solid rgba(17,109,255,.4);
+    border-radius: 24px; padding: 12px 24px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 16px; font-weight: 600;
+    letter-spacing: .04em; color: #fff;
+    text-transform: uppercase;
+  }
+  .ps-arr { color: rgba(255,255,255,.5); font-size: 20px; }
+
+  /* ── CLOSING ── */
+  .main-quote {
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(26px, 3.5vw, 44px);
+    font-weight: 700; text-transform: uppercase;
+    letter-spacing: .04em; color: rgba(255,255,255,.9);
+    line-height: 1.2; margin-bottom: 32px;
+    max-width: 760px;
+  }
+  .main-quote span { color: #97D8F7; }
+  .closing-list {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    justify-content: center; max-width: 720px;
+    margin-bottom: 32px;
+  }
+  .cl-tag {
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 24px; padding: 8px 18px;
+    font-size: 13px; color: rgba(255,255,255,.8);
+    font-weight: 500;
+  }
+  .next-badge {
+    background: rgba(17,109,255,.2);
+    border: 1px solid rgba(17,109,255,.4);
+    border-radius: 24px; padding: 10px 24px;
+    font-size: 14px; color: var(--sky);
+    font-weight: 600; letter-spacing: .04em;
+  }
+
+  /* ── ICON LIST ── */
+  .icon-list {
+    list-style: none; display: flex; flex-direction: column;
+    gap: 12px; width: 100%; max-width: 720px;
+  }
+  .icon-list li {
+    display: flex; align-items: flex-start; gap: 14px;
+    font-size: 15px; color: rgba(255,255,255,.85);
+    background: rgba(255,255,255,.05);
+    border-radius: 10px; padding: 14px 18px;
+    line-height: 1.5;
+  }
+  .icon-list li strong { color: #fff; }
+  .ic { font-size: 20px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<div id="progress-bar" style="width:0%"></div>
+<div id="slide-num">1 / 18</div>
+<button class="nav-btn" id="btn-prev">&#8592;</button>
+<button class="nav-btn" id="btn-next">&#8594;</button>
+
+<div id="deck">
+
+  <!-- ═══ 1 — CAPA ═══ -->
+  <section class="slide s-cover active" data-slide="1">
+    <div class="deco-circle dc1"></div>
+    <div class="deco-circle dc2"></div>
+    <div class="paw">🐾</div>
+    <div class="tag">Sigma × Hospital Veterinário São Bernardo</div>
+    <h1>Treinamento 4<br><span>Quebra de Objeções</span><br>e Fechamento</h1>
+    <p class="sub">Como transformar "vou ver", "tá caro" e "depois te falo"<br>em consulta agendada — sem empurrar, sem desistir</p>
+    <p style="margin-top:40px;font-size:13px;color:rgba(255,255,255,.25)">Use as setas, teclas ← → ou espaço para avançar</p>
+  </section>
+
+  <!-- ═══ 2 — RECAP DA TRILHA ═══ -->
+  <section class="slide s-light" data-slide="2">
+    <h2>Onde estamos na <span class="accent">trilha</span></h2>
+    <div class="recap-grid">
+      <div class="recap-item">
+        <div class="recap-check">✅</div>
+        <div class="recap-text"><strong>T1 — Fundamentos:</strong> a recepção influencia faturamento. Sempre fechar com próxima ação.</div>
+      </div>
+      <div class="recap-item">
+        <div class="recap-check">✅</div>
+        <div class="recap-text"><strong>T2 — Triagem e Qualificação:</strong> 5 perguntas certas antes de qualquer preço.</div>
+      </div>
+      <div class="recap-item">
+        <div class="recap-check">✅</div>
+        <div class="recap-text"><strong>T3 — Confirmação Ativa:</strong> garantir que o agendado vire atendimento.</div>
+      </div>
+      <div class="recap-item" style="border-color:rgba(17,109,255,.4); background:rgba(17,109,255,.08)">
+        <div class="recap-check">📌</div>
+        <div class="recap-text"><strong>T4 — Hoje:</strong> o que fazer quando o tutor hesita, questiona o preço ou diz "depois te aviso".</div>
+      </div>
+    </div>
+    <div class="highlight-box" style="background:rgba(255,255,255,.7); color:#002A42; border-color:rgba(17,109,255,.3)">
+      Toda venda perdida no HVSB que não foi por preço de mercado <strong>foi perdida por falta de quebra de objeção.</strong>
+    </div>
+  </section>
+
+  <!-- ═══ 3 — VERDADE CENTRAL ═══ -->
+  <section class="slide s-dark" data-slide="3">
+    <div class="big-principle">Objeção não é <span>"não"</span>.<br>É um <span>pedido por mais informação.</span></div>
+    <ul class="icon-list">
+      <li><div class="ic">🧠</div><strong>"Tá caro"</strong> = "ainda não enxerguei valor que justifique esse preço pro meu pet"</li>
+      <li><div class="ic">🧠</div><strong>"Vou ver com meu marido"</strong> = "preciso ganhar tempo / não tenho convicção pra decidir agora"</li>
+      <li><div class="ic">🧠</div><strong>"Depois te falo"</strong> = "você não me deu motivo pra eu decidir agora"</li>
+      <li><div class="ic">🧠</div><strong>"Vou ver em outra clínica"</strong> = "não entendi o que vocês têm de diferente"</li>
+    </ul>
+    <div class="note-box" style="max-width:760px">
+      <strong>Tutor não compra preço — compra a sensação de que está fazendo o melhor pelo pet.</strong> Quando ele questiona o valor, ele está pedindo motivo, não desconto.
+    </div>
+  </section>
+
+  <!-- ═══ 4 — 5 TIPOS DE OBJEÇÃO ═══ -->
+  <section class="slide s-teal" data-slide="4">
+    <h2>As <span class="accent">5 objeções</span> que aparecem na recepção do HVSB</h2>
+    <div class="obj-grid">
+      <div class="obj-card red">
+        <div class="obj-tag">Objeção 1 · preço</div>
+        <div class="obj-title">"Tá caro"</div>
+        <div class="obj-quote">"é muito caro pra mim", "tem promoção?", "consulta com clínico geral é mais em conta?"</div>
+        <div class="obj-meaning">Tutor está comparando R$ com um benchmark que você ainda não construiu na cabeça dele.</div>
+      </div>
+      <div class="obj-card yellow">
+        <div class="obj-tag">Objeção 2 · adiamento</div>
+        <div class="obj-title">"Depois te falo"</div>
+        <div class="obj-quote">"obrigada, vou pensar", "qualquer coisa eu volto", "depois eu confirmo"</div>
+        <div class="obj-meaning">Não enxergou urgência. Sem agendamento agora, vira esquecimento ou outra clínica.</div>
+      </div>
+      <div class="obj-card sky">
+        <div class="obj-tag">Objeção 3 · terceiro</div>
+        <div class="obj-title">"Vou ver com…"</div>
+        <div class="obj-quote">"vou conversar com meu marido / esposa / mãe", "preciso falar com minha família"</div>
+        <div class="obj-meaning">Pode ser real (decisão a 2) ou pode ser pretexto pra escapar.</div>
+      </div>
+      <div class="obj-card green">
+        <div class="obj-tag">Objeção 4 · comparação</div>
+        <div class="obj-title">"Vou ver em outro"</div>
+        <div class="obj-quote">"em outra clínica é mais barato", "tem uma mais perto de casa"</div>
+        <div class="obj-meaning">Não entendeu o que o HVSB tem de diferente. Você não vendeu o porquê.</div>
+      </div>
+      <div class="obj-card">
+        <div class="obj-tag">Objeção 5 · ceticismo</div>
+        <div class="obj-title">"É urgente mesmo?"</div>
+        <div class="obj-quote">"posso esperar uns dias?", "ele tá comendo normal, será que precisa?"</div>
+        <div class="obj-meaning">Tutor minimiza o sintoma. Precisa de educação clínica leve, sem assustar.</div>
+      </div>
+      <div class="obj-card" style="background:rgba(17,109,255,.08); border-color:rgba(17,109,255,.3)">
+        <div class="obj-tag" style="color:var(--sky)">Bônus · silêncio</div>
+        <div class="obj-title">A objeção que ninguém fala</div>
+        <div class="obj-quote">… (o tutor simplesmente para de responder)</div>
+        <div class="obj-meaning">É a objeção mais comum. Exige <strong>follow-up ativo</strong> em 2h e 24h.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 5 — PRINCÍPIO MESTRE ═══ -->
+  <section class="slide s-dark" data-slide="5">
+    <h2>O <span class="accent">princípio mestre</span> da quebra de objeção</h2>
+    <div class="principle-steps">
+      <div class="ps-step">Acolher</div>
+      <div class="ps-arr">→</div>
+      <div class="ps-step">Reposicionar</div>
+      <div class="ps-arr">→</div>
+      <div class="ps-step">Fechar</div>
+    </div>
+    <ul class="icon-list">
+      <li><div class="ic">1️⃣</div><strong>Acolher:</strong> validar o sentimento antes de qualquer argumento. "Entendi, faz total sentido." Sem isso, ele fecha o ouvido.</li>
+      <li><div class="ic">2️⃣</div><strong>Reposicionar:</strong> apresentar o valor de outro ângulo. Não baixe o preço — eleve a percepção do que ele está ganhando.</li>
+      <li><div class="ic">3️⃣</div><strong>Fechar:</strong> sempre devolver com uma pergunta de avanço, nunca "tá certo então" ou "ok, qualquer coisa volte". Toda mensagem precisa empurrar pra próxima etapa.</li>
+    </ul>
+    <div class="danger-box" style="max-width:760px">
+      <strong>O erro fatal:</strong> pular o Acolher e ir direto pra "mas é assim mesmo, é o nosso valor". Isso vira briga, não venda.
+    </div>
+  </section>
+
+  <!-- ═══ 6 — MÉTODO EARA ═══ -->
+  <section class="slide s-teal" data-slide="6">
+    <h2>Método <span class="accent">EARA</span> — em 4 movimentos rápidos</h2>
+    <div class="eara-grid">
+      <div class="eara-card">
+        <div class="eara-letter">E</div>
+        <div class="eara-name">Escutar</div>
+        <div class="eara-desc">Deixar o tutor terminar de falar. Não cortar com preço.</div>
+        <div class="eara-ex">"Pode me contar mais sobre o que vocês estão considerando?"</div>
+      </div>
+      <div class="eara-card">
+        <div class="eara-letter">A</div>
+        <div class="eara-name">Acolher</div>
+        <div class="eara-desc">Validar o sentimento. Sem julgar, sem corrigir.</div>
+        <div class="eara-ex">"Faz total sentido você querer ter certeza antes de decidir."</div>
+      </div>
+      <div class="eara-card">
+        <div class="eara-letter">R</div>
+        <div class="eara-name">Reposicionar</div>
+        <div class="eara-desc">Trazer informação que muda a percepção: o que está incluso, quem atende, o cuidado.</div>
+        <div class="eara-ex">"A consulta domiciliar inclui a Dra. indo até vocês, exame físico completo e o deslocamento."</div>
+      </div>
+      <div class="eara-card">
+        <div class="eara-letter">A</div>
+        <div class="eara-name">Avançar</div>
+        <div class="eara-desc">Devolver com uma pergunta fechada que dá movimento. Nunca deixar aberto.</div>
+        <div class="eara-ex">"Posso reservar pra você ainda hoje às 14h ou prefere amanhã de manhã?"</div>
+      </div>
+    </div>
+    <div class="highlight-box teal" style="margin-top:16px">
+      EARA leva <strong>menos de 90 segundos pra digitar</strong>. É mais rápido que qualquer fluxo de bot — e converte muito mais.
+    </div>
+  </section>
+
+  <!-- ═══ 7 — ANCORAGEM ANTES DO PREÇO ═══ -->
+  <section class="slide s-dark" data-slide="7">
+    <h2>A regra de ouro: <span class="accent">valor antes de preço</span></h2>
+    <div class="anchor-cmp">
+      <div class="anchor-col bad">
+        <div class="anchor-h">❌ Como NÃO fazer (perde valor)</div>
+        <div class="anchor-line"><strong>Tutor:</strong> "Boa tarde, gostaria de saber o valor da consulta."</div>
+        <div class="anchor-line"><strong>Recepção:</strong> "Bom dia! Consulta com clínico geral 190, com especialista 310."</div>
+        <div class="anchor-line" style="color:#ff9b9b; font-style:italic">→ Tutor vê só o número. Vai comparar com o vizinho. Vai sumir.</div>
+      </div>
+      <div class="anchor-arr">vs</div>
+      <div class="anchor-col good">
+        <div class="anchor-h">✅ Como fazer (constrói valor)</div>
+        <div class="anchor-line"><strong>Tutor:</strong> "Boa tarde, gostaria de saber o valor da consulta."</div>
+        <div class="anchor-line"><strong>Recepção:</strong> "Bom dia! Posso te ajudar — pra eu te passar o valor mais adequado, me conta um pouquinho: é pra qual pet, qual a idade dele e o que está acontecendo?"</div>
+        <div class="anchor-line" style="color:#8aeab9; font-style:italic">→ Você qualifica, demonstra cuidado, e quando soltar o preço, ele já te vê como referência.</div>
+      </div>
+    </div>
+    <div class="note-box">
+      <strong>Regra prática:</strong> entre o "qual o valor?" e a sua resposta com o número, precisa ter <strong>pelo menos uma pergunta de qualificação</strong>. Sempre.
+    </div>
+  </section>
+
+  <!-- ═══ 8 — TABELA OBJEÇÃO X RESPOSTA ═══ -->
+  <section class="slide s-teal" data-slide="8">
+    <h2>O que o tutor diz <span class="accent">vs.</span> o que você responde</h2>
+    <table class="obj-table">
+      <thead>
+        <tr><th style="width:30%">Tutor diz</th><th style="width:35%">❌ Resposta fraca</th><th style="width:35%">✅ Resposta certa</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>"É muito caro pra mim"</td>
+          <td class="bad">"Sem problemas! Ficamos à disposição."</td>
+          <td class="good">"Entendo. Pra fazer caber, posso te oferecer 2 caminhos: agendar a consulta presencial (R$ 190) ou parcelar a domiciliar. Qual ajuda mais?"</td>
+        </tr>
+        <tr>
+          <td>"Vou conversar com meu marido / minha esposa"</td>
+          <td class="bad">"Tá bom! Qualquer coisa volta aqui."</td>
+          <td class="good">"Claro! Pra você já levar a decisão pronta, posso te mandar por aqui o nome da Dra., o que está incluso e 2 horários — assim vocês decidem só o dia. Topa?"</td>
+        </tr>
+        <tr>
+          <td>"Vou ver em outra clínica, depois te falo"</td>
+          <td class="bad">"Combinado, fico no aguardo!"</td>
+          <td class="good">"Pode ser. Só pra você comparar com critério: aqui você tem [especialista X], internamento 24h e plantão. Já te reservo um horário pra hoje e se decidir lá, é só me avisar. Combinado?"</td>
+        </tr>
+        <tr>
+          <td>"Posso esperar uns dias, ele tá comendo normal"</td>
+          <td class="bad">"Tá ok, é melhor não demorar."</td>
+          <td class="good">"Entendi. Pelo que você descreveu (vômito + apatia há 2 dias), a Dra. costuma avaliar nas primeiras 48h pra evitar agravamento. Consigo encaixe hoje às 16h. Posso reservar?"</td>
+        </tr>
+        <tr>
+          <td>"Vou ver e te aviso" (depois some)</td>
+          <td class="bad">(não faz follow-up)</td>
+          <td class="good">Follow-up em 2h: "Oi, [nome]! Consegui um horário às 17h. Quer que eu reserve?" Em 24h: "Bom dia! O [pet] está bem? Reservei a vaga aqui caso queira."</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ═══ 9 — FRASES DE FECHAMENTO ═══ -->
+  <section class="slide s-dark" data-slide="9">
+    <h2>3 <span class="accent">frases de fechamento</span> pra decorar</h2>
+    <div class="close-grid">
+      <div class="close-card">
+        <div class="close-when">Quando ele tá quase decidindo</div>
+        <div class="close-phrase">"Posso reservar pra você às <strong>14h</strong> ou prefere às <strong>16h</strong>?"</div>
+        <div class="close-why"><strong>Por que funciona:</strong> tira a opção "não". Toda resposta avança o agendamento. Nunca pergunte "quer agendar?" — pergunte qual horário.</div>
+      </div>
+      <div class="close-card">
+        <div class="close-when">Quando ele está indeciso</div>
+        <div class="close-phrase">"Posso <strong>segurar</strong> o horário das 14h por uns 30 min enquanto vocês conversam? Se até lá não rolar, eu libero."</div>
+        <div class="close-why"><strong>Por que funciona:</strong> cria escassez ética (a vaga existe e é dele agora) sem pressionar. Dá saída, mas com prazo.</div>
+      </div>
+      <div class="close-card">
+        <div class="close-when">Quando ele quer "pensar"</div>
+        <div class="close-phrase">"Tranquilo. Por enquanto te <strong>reservo a vaga</strong> e até as 12h amanhã você confirma comigo. Se mudar de ideia, é só me avisar. Combinado?"</div>
+        <div class="close-why"><strong>Por que funciona:</strong> transfere a iniciativa pra ele cancelar (e raramente cancela). Resolve o adiamento sem soar invasivo.</div>
+      </div>
+    </div>
+    <div class="success-box" style="max-width:920px">
+      <strong>Padrão geral:</strong> toda mensagem que sai do HVSB precisa terminar com <strong>uma pergunta fechada ou um próximo passo claro</strong>. "Combinado?", "Posso reservar?", "Topa?", "Te mando agora?".
+    </div>
+  </section>
+
+  <!-- ═══ 10 — CASE 1 — "É MUITO CARO" ═══ -->
+  <section class="slide s-teal" data-slide="10">
+    <h2>Case real 1 — <span class="accent">"É muito caro pra mim"</span></h2>
+    <div class="case-row">
+      <div class="case-col">
+        <div class="case-meta"><span>📅 27/mai, 12h57 → 14h00</span><span>1h03</span></div>
+        <div class="chat-box">
+          <div class="bubble them"><div class="sender">Tutora</div>Olá, tudo bem? Vim pelo site, gostaria de saber o valor da consulta.<div class="time">12:57</div></div>
+          <div class="bubble us"><div class="sender">Recepção</div>Bom dia tudo bem? valor de consulta com clínico geral 190,00 e com especialista 310,00<div class="time">12:58</div></div>
+          <div class="bubble them"><div class="sender">Tutora</div>Tudo bem, tenho uma cachorrinha pequeno porte de 10 anos, com artrose, toma remédio controlado. Gostaria de saber se o clínico geral pode avaliar e receitar aqui em casa.<div class="time">13:07</div></div>
+          <div class="bubble us"><div class="sender">Recepção</div>você gostaria de uma consulta domiciliar?<div class="time">13:10</div></div>
+          <div class="bubble them"><div class="sender">Tutora</div>Sim por favor.<div class="time">13:11</div></div>
+          <div class="bubble us"><div class="sender">Recepção</div>qual seu endereço?<div class="time">13:14</div></div>
+          <div class="bubble them"><div class="sender">Tutora</div>[endereço completo]<div class="time">13:16</div></div>
+          <div class="bubble us"><div class="sender">Recepção</div>o valor para atendimento domiciliar é 330,00 já incluso o valor do deslocamento<div class="time">13:18</div></div>
+          <div class="bubble us"><div class="sender">Recepção</div>a Dra tem disponibilidade as 14h hoje, pode ser?<div class="time">13:32</div></div>
+          <div class="bubble them"><div class="sender">Tutora</div>O clínico geral não pode atender? O valor do veterinário é muito alto, obrigada.<div class="time">13:50</div></div>
+          <div class="bubble us"><div class="sender">Recepção</div>é um clínico geral que vai até você, o atendimento a domicílio é 330,00 com o deslocamento incluso<div class="time">13:52</div></div>
+          <div class="bubble them"><div class="sender">Tutora</div>Agora entendi, agradeço muito sua atenção, mas é muito caro pra mim, bom trabalho pra todos vocês.<div class="time">13:58</div></div>
+          <div class="bubble us"><div class="sender">Recepção</div>sem problemas! ficamos à disposição<div class="time">13:59</div></div>
+          <div class="bubble system">— Chat encerrado, sem agendamento —</div>
+        </div>
+      </div>
+      <div class="case-col">
+        <div class="case-meta"><span>🔍 Diagnóstico</span><span>O que perdemos aqui</span></div>
+        <div class="case-diag">
+          <div class="diag-h bad">❌ O que aconteceu de errado</div>
+          <ul class="diag-list bad">
+            <li><strong>Soltou o preço sem qualificar.</strong> No 1º minuto da conversa, antes de saber sequer qual era o pet, o que ela tinha, ou o que a tutora precisava. Tirou toda a chance de ancorar valor.</li>
+            <li><strong>Não fez nenhuma pergunta clínica.</strong> A tutora deu contexto rico (cachorra 10 anos, artrose, remédio controlado) e foi recebida com "endereço?". Zero acolhimento, zero cuidado demonstrado.</li>
+            <li><strong>Confundiu a tutora sobre o serviço.</strong> Ela achou que "clínico geral" e "domiciliar" eram serviços diferentes. Só foi esclarecido <strong>depois</strong> que ela já tinha desistido.</li>
+            <li><strong>Não ofereceu alternativa quando ela disse "muito caro".</strong> Existia uma saída pronta: a consulta presencial por R$ 190. Não foi oferecida. Nem parcelamento. Nem pacote.</li>
+            <li><strong>Despediu sem tentar.</strong> "Sem problemas! Ficamos à disposição" = "tá bom, tchau". A objeção foi tratada como decisão final.</li>
+          </ul>
+
+          <div class="diag-h good">✅ O que deveria ter acontecido</div>
+          <ul class="diag-list good">
+            <li><strong>Antes do preço:</strong> "Pra eu te indicar certinho, me conta: é pra qual pet, qual idade e o que está acontecendo?"</li>
+            <li><strong>Depois de saber sobre a artrose:</strong> "Artrose em cachorrinha de 10 anos a gente acompanha bem aqui. Você prefere trazer ela ou que a Dra. vá até vocês?"</li>
+            <li><strong>Ao apresentar os R$ 330:</strong> "A consulta domiciliar é R$ 330 — inclui a Dra. indo até vocês, o exame físico completo, o deslocamento e ela já avalia se precisa ajustar a medicação. Tem disponibilidade 14h hoje."</li>
+            <li><strong>Quando ela disse "muito caro":</strong> "Entendo. Pra fazer caber, tenho 2 caminhos: (a) trazer ela aqui na clínica fica R$ 190, ou (b) parcelo a domiciliar em até 3x. Qual ajuda mais?"</li>
+            <li><strong>Mesmo se não fechasse:</strong> "Tudo bem. Posso te mandar o link com nossas formas de pagamento? Aí se mudar de ideia até amanhã, é só me chamar."</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 11 — CASE 2 — SILÊNCIO + PING-PONG ═══ -->
+  <section class="slide s-teal" data-slide="11">
+    <h2>Case real 2 — <span class="accent">silêncio + ping-pong</span> (US de controle)</h2>
+    <div class="case-row">
+      <div class="case-col">
+        <div class="case-meta"><span>📅 26/mai · ~2h25 de chat</span><span>retorno</span></div>
+        <div class="chat-box">
+          <div class="bubble them"><div class="sender">Tutora</div>Oi, boa tarde! Preciso agendar um ultrassom de controle pra minha gatinha.<div class="time">14:02</div></div>
+          <div class="gap-warn">⚠ 12 minutos sem resposta</div>
+          <div class="bubble us"><div class="sender">Recepção</div>Boa tarde! Aqui não temos ultrassom hoje, só amanhã.<div class="time">14:14</div></div>
+          <div class="bubble them"><div class="sender">Tutora</div>Vish, e na quinta?<div class="time">14:15</div></div>
+          <div class="bubble us"><div class="sender">Recepção</div>Quinta também não tem.<div class="time">14:17</div></div>
+          <div class="bubble them"><div class="sender">Tutora</div>E sexta?<div class="time">14:17</div></div>
+          <div class="gap-warn">⚠ 1h25 sem resposta</div>
+          <div class="bubble us"><div class="sender">Recepção</div>Sexta também não tem disponibilidade.<div class="time">15:42</div></div>
+          <div class="bubble them"><div class="sender">Tutora</div>Vou ver o que faço então. Obrigada.<div class="time">15:45</div></div>
+          <div class="bubble us"><div class="sender">Recepção</div>Disponha!<div class="time">15:46</div></div>
+          <div class="bubble system">— Encerrado, sem agendamento —</div>
+        </div>
+      </div>
+      <div class="case-col">
+        <div class="case-meta"><span>🔍 Diagnóstico</span><span>Os 3 erros invisíveis</span></div>
+        <div class="case-diag">
+          <div class="diag-h bad">❌ O que aconteceu de errado</div>
+          <ul class="diag-list bad">
+            <li><strong>12 minutos pra primeira resposta.</strong> No WhatsApp comercial, depois de 5 minutos o tutor já está conversando com outra clínica.</li>
+            <li><strong>1h25 de silêncio no meio.</strong> O tutor estava ativo, perguntando datas. Sumir durante a negociação = entregar a venda pra o concorrente.</li>
+            <li><strong>Ping-pong de "não temos".</strong> Quinta? Não. Sexta? Não. Sem nunca propor: "deixa eu olhar a próxima semana inteira pra você", "quer entrar na lista de encaixe?", "tem a Dra. X que faz no consultório dela aos sábados, posso te conectar?".</li>
+            <li><strong>Zero pergunta clínica.</strong> Ultrassom de controle de quê? Pet está em tratamento? Tem urgência? A pergunta certa abre 3 saídas.</li>
+            <li><strong>"Disponha!" como fechamento.</strong> O tutor disse "vou ver o que faço" — que é a porta entreaberta. A recepção fechou a porta com um adeus.</li>
+          </ul>
+
+          <div class="diag-h good">✅ O que deveria ter acontecido</div>
+          <ul class="diag-list good">
+            <li><strong>Resposta em &lt; 3 min:</strong> "Oi! Posso te ajudar — me conta um pouquinho do caso da gatinha: é controle de quê? Faz tempo que ela está em tratamento?"</li>
+            <li><strong>Em vez de "não temos":</strong> "Esta semana a agenda do ultrassom está cheia. Posso te encaixar na próxima terça (10h ou 14h)? Se for urgente, te ponho na lista de espera de hoje e te aviso se sair uma vaga."</li>
+            <li><strong>Plano B sempre na manga:</strong> "Se preferir, tem ultrassom domiciliar com a Dra. Camila — ela vai até vocês na quinta. Posso te passar o valor?"</li>
+            <li><strong>Não deixar o tutor pensando:</strong> "Posso já reservar a terça? Você confirma comigo até amanhã 12h, se precisar mudar a gente ajusta."</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 12 — CASE 3 — VENDA PERDIDA SEM ALTERNATIVA ═══ -->
+  <section class="slide s-teal" data-slide="12">
+    <h2>Case real 3 — <span class="accent">venda perdida</span> sem encaminhamento</h2>
+    <div class="case-row">
+      <div class="case-col">
+        <div class="case-meta"><span>📅 27/mai, 13h01 → 13h27</span><span>26min</span></div>
+        <div class="chat-box">
+          <div class="bubble them"><div class="sender">Tutora</div>Bom dia, tudo bem?<div class="time">13:01</div></div>
+          <div class="bubble us"><div class="sender">Recepção</div>Bom dia tudo bem? como posso ajudar?<div class="time">13:02</div></div>
+          <div class="bubble them"><div class="sender">Tutora</div>Queria saber se vocês realizam este exame UBM?<div class="time">13:03</div></div>
+          <div class="bubble us"><div class="sender">Recepção</div>vou verificar, só um momento<div class="time">13:09</div></div>
+          <div class="bubble them"><div class="sender">Tutora</div>Tudo bem, obrigada<div class="time">13:09</div></div>
+          <div class="gap-warn">⚠ 10 minutos sem resposta</div>
+          <div class="bubble us"><div class="sender">Recepção</div>verifiquei e não realizamos esse exame, pois precisa de aparelho específico<div class="time">13:19</div></div>
+          <div class="bubble them"><div class="sender">Tutora</div>Entendi, vocês conhecem alguma clínica que realize este exame?<div class="time">13:20</div></div>
+          <div class="bubble us"><div class="sender">Recepção</div>o que a Dra. me disse que somente em São Paulo ou em Florianópolis<div class="time">13:23</div></div>
+          <div class="bubble them"><div class="sender">Tutora</div>Entendi. Obrigada.<div class="time">13:23</div></div>
+          <div class="bubble us"><div class="sender">Recepção</div>imagina, disponha<div class="time">13:25</div></div>
+          <div class="bubble system">— Encerrado, sem agendamento —</div>
+        </div>
+      </div>
+      <div class="case-col">
+        <div class="case-meta"><span>🔍 Diagnóstico</span><span>Não temos o exame ≠ não temos solução</span></div>
+        <div class="case-diag">
+          <div class="diag-h bad">❌ O que aconteceu de errado</div>
+          <ul class="diag-list bad">
+            <li><strong>"Não temos" virou fim de conversa.</strong> O HVSB tem oftalmo especialista — e em vez de oferecer a porta de entrada (consulta), a recepção mandou a tutora pra São Paulo.</li>
+            <li><strong>Zero pergunta clínica.</strong> UBM é exame oftalmológico de alta resolução. A tutora claramente está atrás de um diagnóstico, não do exame em si. A pergunta certa abre uma consulta de R$ 310.</li>
+            <li><strong>Resposta lenta + sem proposta.</strong> 10 min pra responder o que poderia ter sido respondido com uma pergunta primeiro.</li>
+            <li><strong>Recomendação genérica e seca.</strong> "Vai pra SP ou Floripa" sem nem indicar onde. A tutora sai com sensação de que o HVSB não quis ajudar.</li>
+          </ul>
+
+          <div class="diag-h good">✅ O que deveria ter acontecido</div>
+          <ul class="diag-list good">
+            <li><strong>Logo na 1ª resposta:</strong> "Oi! UBM é um exame oftalmo bem específico mesmo. Posso te perguntar: foi a oftalmo de outro lugar que pediu? E é pra qual pet?"</li>
+            <li><strong>Após saber o caso:</strong> "Entendi. Aqui no HVSB temos a Dra. [especialista] em oftalmologia. Muitos casos que vêm pedindo UBM a gente consegue avaliar com tonometria + biomicroscopia, e ela indica se precisa mesmo do UBM ou se já dá pra fechar diagnóstico."</li>
+            <li><strong>Convidar pra consulta:</strong> "Posso agendar uma avaliação com ela essa semana? São R$ 310 a consulta especializada. Se ela confirmar que precisa do UBM, te indicamos os 2 lugares de referência. Topa?"</li>
+            <li><strong>Mesmo se não rolar:</strong> mandar nome do hospital de referência em SP (Tatuapé, USP, etc.) — porque atendimento bom <strong>gera indicação</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 13 — CASE 4 — CONFIRMAÇÃO RASA ═══ -->
+  <section class="slide s-teal" data-slide="13">
+    <h2>Case real 4 — <span class="accent">"podemos agendar sim"</span> (a confirmação que não confirma)</h2>
+    <div class="case-row">
+      <div class="case-col">
+        <div class="case-meta"><span>📅 26/mai · cliente recorrente</span><span>retorno</span></div>
+        <div class="chat-box">
+          <div class="bubble them"><div class="sender">Tutor</div>Oi! Tudo bem? A Dra. pediu retorno do Tico amanhã, dá pra agendar?<div class="time">14:10</div></div>
+          <div class="gap-warn">⚠ 13 minutos sem resposta</div>
+          <div class="bubble us"><div class="sender">Recepção</div>Boa tarde! Podemos agendar sim<div class="time">14:23</div></div>
+          <div class="bubble them"><div class="sender">Tutor</div>Que horas vocês têm?<div class="time">14:24</div></div>
+          <div class="bubble us"><div class="sender">Recepção</div>às 10h ou 14h<div class="time">14:25</div></div>
+          <div class="bubble them"><div class="sender">Tutor</div>Pode ser 14h<div class="time">14:27</div></div>
+          <div class="bubble us"><div class="sender">Recepção</div>Show!<div class="time">14:28</div></div>
+          <div class="bubble them"><div class="sender">Tutor</div>Obrigado!<div class="time">14:30</div></div>
+          <div class="bubble us"><div class="sender">Recepção</div>imagina! até amanhã<div class="time">14:31</div></div>
+          <div class="bubble system">— Encerrado, agendado (mas sem confirmação formal) —</div>
+        </div>
+      </div>
+      <div class="case-col">
+        <div class="case-meta"><span>🔍 Diagnóstico</span><span>Agendou, mas vai dar no-show</span></div>
+        <div class="case-diag">
+          <div class="diag-h bad">❌ O que aconteceu de errado</div>
+          <ul class="diag-list bad">
+            <li><strong>13 min pra responder.</strong> Mesmo cliente recorrente perde paciência.</li>
+            <li><strong>"Podemos agendar sim" sem mais nada.</strong> Faltou: confirmar com quem é o retorno (qual Dra.), repetir o nome do pet, perguntar se precisa trazer exames.</li>
+            <li><strong>Fechamento "Show!" + "até amanhã".</strong> Não tem confirmação formatada. Sem isso, no dia seguinte ninguém lembra os detalhes, e o tutor pode esquecer.</li>
+            <li><strong>Não disparou lembrete.</strong> O ideal seria fechar com a régua de confirmação ativa (T3): "Vou te enviar lembrete às 18h de hoje e amanhã 9h, ok?"</li>
+            <li><strong>Não aproveitou cross.</strong> Era retorno — momento perfeito pra perguntar "vai aproveitar pra fazer vacinação anual?" ou "quer renovar antipulgas junto?".</li>
+          </ul>
+
+          <div class="diag-h good">✅ O que deveria ter acontecido</div>
+          <ul class="diag-list good">
+            <li><strong>Confirmação completa:</strong> "Fechado! Reservei retorno do <strong>Tico</strong> com a <strong>Dra. [nome]</strong> amanhã (27/05) às <strong>14h</strong>. Precisa trazer algum exame? Vou te mandar lembrete hoje 18h e amanhã de manhã."</li>
+            <li><strong>Oportunidade de cross-sell:</strong> "Aproveitando o retorno, vi aqui no histórico que a vacina dele vence em junho. Quer que eu já reserve um horário pra aplicar na sequência da consulta?"</li>
+            <li><strong>Sempre pedir confirmação ativa:</strong> "Me confirma com 👍 quando puder, por favor!" — assim a recepção sabe que o tutor leu.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 14 — QUADRO DE BOLSO ═══ -->
+  <section class="slide s-dark" data-slide="14">
+    <h2><span class="accent">Quadro de bolso</span> — leve isso pro plantão</h2>
+    <div class="pocket-grid">
+      <div class="pocket-card">
+        <div class="pocket-h">🛡️ Quando vier "tá caro"</div>
+        <div class="pocket-line">1. <strong>Acolhe:</strong> "Entendo, faz sentido."</div>
+        <div class="pocket-line">2. <strong>Reposiciona:</strong> mostra o que está incluso (Dra., deslocamento, tempo, especialidade).</div>
+        <div class="pocket-line">3. <strong>Oferece alternativa:</strong> presencial (R$190) ou parcelamento.</div>
+        <div class="pocket-line">4. <strong>Pergunta fechada:</strong> "Qual dos dois caminhos ajuda mais?"</div>
+      </div>
+      <div class="pocket-card">
+        <div class="pocket-h">⏳ Quando vier "vou ver"</div>
+        <div class="pocket-line">1. <strong>Não despeça.</strong> "Reservo a vaga e você confirma comigo até as 12h de amanhã."</div>
+        <div class="pocket-line">2. <strong>Marca follow-up:</strong> 2h depois ("achei um horário mais cedo") e 24h depois ("o [pet] está bem?").</div>
+        <div class="pocket-line">3. Nunca solte só "qualquer coisa volte".</div>
+      </div>
+      <div class="pocket-card">
+        <div class="pocket-h">👫 Quando vier "vou ver com…"</div>
+        <div class="pocket-line">1. <strong>Acolhe:</strong> "Faz total sentido decidir junto."</div>
+        <div class="pocket-line">2. <strong>Equipa ele pra decisão:</strong> "Posso te mandar agora o nome da Dra., o que está incluso e 2 horários. Aí vocês decidem só o dia."</div>
+        <div class="pocket-line">3. <strong>Marca prazo:</strong> "Te chamo amanhã 10h pra confirmar."</div>
+      </div>
+      <div class="pocket-card">
+        <div class="pocket-h">🆚 Quando vier "vou ver outro lugar"</div>
+        <div class="pocket-line">1. <strong>Não compita por preço.</strong></div>
+        <div class="pocket-line">2. <strong>Vende o porquê:</strong> "Aqui você tem especialista X, internamento 24h, plantão e [diferencial]."</div>
+        <div class="pocket-line">3. <strong>Garante a vaga:</strong> "Reservo um horário pra hoje — se decidir lá, é só me avisar."</div>
+      </div>
+      <div class="pocket-card">
+        <div class="pocket-h">🤔 Quando minimizar o sintoma</div>
+        <div class="pocket-line">1. <strong>Educa sem assustar.</strong> "Pelo que você descreveu, a Dra. costuma avaliar nas primeiras 48h pra evitar agravamento."</div>
+        <div class="pocket-line">2. <strong>Oferece encaixe.</strong> "Consigo encaixe hoje 16h. Posso reservar?"</div>
+      </div>
+      <div class="pocket-card">
+        <div class="pocket-h">🔕 Quando sumir (silêncio)</div>
+        <div class="pocket-line">1. <strong>Follow-up em 2h:</strong> "Oi! Consegui um horário às [X]. Quer que eu reserve?"</div>
+        <div class="pocket-line">2. <strong>Follow-up em 24h:</strong> "Bom dia! O [pet] está bem? Reservei a vaga aqui caso queira."</div>
+        <div class="pocket-line">3. <strong>Após 72h sem resposta:</strong> arquiva como perdido — mas marca pra reativar em 30 dias.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 15 — REGRAS GERAIS ═══ -->
+  <section class="slide s-teal" data-slide="15">
+    <h2>5 <span class="accent">regras gerais</span> que valem pra qualquer atendimento</h2>
+    <ul class="icon-list">
+      <li><div class="ic">⏱️</div><strong>Tempo de resposta &lt; 3 min.</strong> Acima disso, o tutor já abriu conversa com outra clínica.</li>
+      <li><div class="ic">❓</div><strong>Nenhum preço sai antes de uma pergunta.</strong> Sempre qualifica: pet, idade, sintoma.</li>
+      <li><div class="ic">🎯</div><strong>Toda mensagem fecha com pergunta ou próximo passo.</strong> Nunca "qualquer coisa volte", nunca "à disposição" como ponto final.</li>
+      <li><div class="ic">📞</div><strong>Follow-up em 2h e 24h é obrigatório.</strong> Quem não faz, perde 30-40% das vendas dormentes.</li>
+      <li><div class="ic">🤝</div><strong>Acolher antes de argumentar.</strong> "Entendi", "faz sentido", "imagino" abrem o canal. Sem isso, qualquer argumento bate em parede.</li>
+    </ul>
+  </section>
+
+  <!-- ═══ 16 — MISSÃO DA SEMANA ═══ -->
+  <section class="slide s-dark" data-slide="16">
+    <h2>Missão da <span class="accent">semana</span></h2>
+    <div class="ex-grid">
+      <div class="ex-item"><div class="ex-q"></div><div class="ex-text"><strong>1. Trava de preço.</strong> Não soltar valor nenhum esta semana sem antes ter feito pelo menos 1 pergunta clínica (pet, idade, sintoma).</div></div>
+      <div class="ex-item"><div class="ex-q"></div><div class="ex-text"><strong>2. Frase de fechamento.</strong> Cada atendente decora 1 das 3 frases de fechamento (slide 9) e usa <strong>todo dia, em pelo menos 5 conversas.</strong></div></div>
+      <div class="ex-item"><div class="ex-q"></div><div class="ex-text"><strong>3. Follow-up de silêncio.</strong> Toda conversa que cair em silêncio &gt;2h recebe mensagem ativa. Anotar resultado: confirmou, ignorou, desistiu.</div></div>
+      <div class="ex-item"><div class="ex-q"></div><div class="ex-text"><strong>4. Banco de objeções.</strong> Anotar toda objeção real que aparecer, com a resposta que você deu. Levar pro próximo treinamento.</div></div>
+      <div class="ex-item"><div class="ex-q"></div><div class="ex-text"><strong>5. Auditoria de fechamento.</strong> Pegar 3 conversas suas dessa semana e marcar: terminei com pergunta? ofereci alternativa? marquei follow-up?</div></div>
+    </div>
+  </section>
+
+  <!-- ═══ 17 — ENCERRAMENTO ═══ -->
+  <section class="slide s-closing" data-slide="17">
+    <div class="deco-circle dc1"></div>
+    <div class="deco-circle dc2"></div>
+    <div class="main-quote">Objeção é o <span>último teste</span> que o tutor faz<br>antes de virar cliente.</div>
+    <div class="closing-list">
+      <div class="cl-tag">Acolhe</div>
+      <div class="cl-tag">Reposiciona</div>
+      <div class="cl-tag">Fecha com pergunta</div>
+      <div class="cl-tag">Nunca despeça</div>
+      <div class="cl-tag">Follow-up 2h e 24h</div>
+      <div class="cl-tag">Valor antes do preço</div>
+    </div>
+    <div class="next-badge">PRÓXIMO TREINAMENTO · INDICAÇÃO E RETENÇÃO</div>
+  </section>
+
+  <!-- ═══ 18 — OBRIGADO ═══ -->
+  <section class="slide s-cover" data-slide="18">
+    <div class="deco-circle dc1"></div>
+    <div class="deco-circle dc2"></div>
+    <div class="paw">🐾</div>
+    <div class="tag">Sigma × HVSB</div>
+    <h1>Obrigado.<br><span>Bora aplicar.</span></h1>
+    <p class="sub">Toda quebra de objeção bem feita esta semana<br>vira receita real no faturamento do mês.</p>
+  </section>
+
+</div>
+
+<script>
+  const slides   = document.querySelectorAll('.slide');
+  const total    = slides.length;
+  let current    = 0;
+
+  const progressBar = document.getElementById('progress-bar');
+  const slideNum    = document.getElementById('slide-num');
+  const btnPrev     = document.getElementById('btn-prev');
+  const btnNext     = document.getElementById('btn-next');
+
+  // Update total in display
+  document.getElementById('slide-num').textContent = '1 / ' + total;
+
+  function goTo(n) {
+    if (n < 0 || n >= total) return;
+    slides[current].classList.remove('active');
+    slides[current].classList.add('exit');
+    setTimeout(() => slides.forEach((s,i) => { if (i !== n) s.classList.remove('exit'); }), 450);
+    current = n;
+    slides.forEach((s, i) => { if (i !== current) s.classList.remove('active','exit'); });
+    slides[current].classList.remove('exit');
+    slides[current].classList.add('active');
+    const pct = ((current + 1) / total) * 100;
+    progressBar.style.width = pct + '%';
+    slideNum.textContent = (current + 1) + ' / ' + total;
+    btnPrev.style.opacity = current === 0 ? '0.2' : '1';
+    btnNext.style.opacity = current === total - 1 ? '0.2' : '1';
+  }
+
+  btnNext.addEventListener('click', () => goTo(current + 1));
+  btnPrev.addEventListener('click', () => goTo(current - 1));
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); goTo(current + 1); }
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')                    { e.preventDefault(); goTo(current - 1); }
+    if (e.key === 'Home') goTo(0);
+    if (e.key === 'End')  goTo(total - 1);
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend',   e => {
+    const dx = tx - e.changedTouches[0].clientX;
+    if (Math.abs(dx) > 50) goTo(current + (dx > 0 ? 1 : -1));
+  });
+
+  goTo(0);
+</script>
+</body>
+</html>
